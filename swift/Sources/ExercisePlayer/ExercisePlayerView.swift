@@ -198,7 +198,10 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
   }
 
   public override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-    guard turnsOnSidewaysDragOnly, let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
+    // UIKit also asks this view about the recognizers of the views around it, such as the pan of a
+    // scroll view: only our own drag is judged here.
+    guard turnsOnSidewaysDragOnly, gestureRecognizer.view === self,
+          let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
     let v = pan.velocity(in: self)
     return abs(v.x) > abs(v.y)
   }
