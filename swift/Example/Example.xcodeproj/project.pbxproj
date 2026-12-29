@@ -6,7 +6,7 @@
 	objectVersion = 77;
 	objects = {
 		E30000000000000000000001 /* data in Resources */ = {isa = PBXBuildFile; fileRef = E30000000000000000000002 /* data */; };
-		E30000000000000000000003 /* ExercisePlayer in Frameworks */ = {isa = PBXBuildFile; productRef = E30000000000000000000004 /* ExercisePlayer */; };
+		E30000000000000000000003 /* ExerciseAnimationKit in Frameworks */ = {isa = PBXBuildFile; productRef = E30000000000000000000004 /* ExerciseAnimationKit */; };
 		E30000000000000000000002 /* data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = data; path = ../../data; sourceTree = "<group>"; };
 		E30000000000000000000005 /* Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Example.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		E30000000000000000000006 /* Example */ = {isa = PBXFileSystemSynchronizedRootGroup; path = Example; sourceTree = "<group>"; };
@@ -38,7 +38,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				E30000000000000000000003 /* ExercisePlayer in Frameworks */,
+				E30000000000000000000003 /* ExerciseAnimationKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -67,7 +67,7 @@
 			);
 			name = Example;
 			packageProductDependencies = (
-				E30000000000000000000004 /* ExercisePlayer */,
+				E30000000000000000000004 /* ExerciseAnimationKit */,
 			);
 			productName = Example;
 			productReference = E30000000000000000000005 /* Example.app */;
@@ -171,9 +171,9 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../..;
 		};
-		E30000000000000000000004 /* ExercisePlayer */ = {
+		E30000000000000000000004 /* ExerciseAnimationKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			productName = ExercisePlayer;
+			productName = ExerciseAnimationKit;
 		};
 	};
 	rootObject = E3000000000000000000000E /* Project object */;

@@ -5,17 +5,17 @@ let package = Package(
   name: "talktofit-3d-exercises",
   platforms: [.iOS(.v18), .macCatalyst(.v18)],
   products: [
-    .library(name: "ExercisePlayer", targets: ["ExercisePlayer"])
+    .library(name: "ExerciseAnimationKit", targets: ["ExerciseAnimationKit"])
   ],
   targets: [
     .target(
-      name: "ExercisePlayer",
+      name: "ExerciseAnimationKit",
       path: "swift/Sources/ExercisePlayer",
       swiftSettings: [.swiftLanguageMode(.v5)]
     ),
     .testTarget(
       name: "ExercisePlayerTests",
-      dependencies: ["ExercisePlayer"],
+      dependencies: ["ExerciseAnimationKit"],
       path: "swift/Tests/ExercisePlayerTests",
       swiftSettings: [.swiftLanguageMode(.v5)]
     ),

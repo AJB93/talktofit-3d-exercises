@@ -1,7 +1,7 @@
 import RealityKit
 import Testing
 import UIKit
-@testable import ExercisePlayer
+@testable import ExerciseAnimationKit
 
 private let library = ExerciseLibrary(folder: URL(filePath: #filePath)
   .deletingLastPathComponent().appending(path: "../../../data").standardizedFileURL)

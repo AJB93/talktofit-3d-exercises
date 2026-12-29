@@ -3,7 +3,7 @@ import Foundation
 public enum ExerciseSex: String, CaseIterable, Sendable { case male, female }
 
 /// One entry of `catalog.json`.
-public struct Exercise: Decodable, Identifiable, Hashable, Sendable {
+public struct AnimatedExercise: Decodable, Identifiable, Hashable, Sendable {
   public struct Muscle: Decodable, Hashable, Sendable {
     public let name: String
     /// The hardest working muscle has 1.
@@ -31,8 +31,8 @@ public struct ExerciseLibrary: Sendable {
     self.folder = folder
   }
 
-  public func exercises() throws -> [Exercise] {
-    try JSONDecoder().decode([Exercise].self, from: Data(contentsOf: folder.appending(path: "catalog.json")))
+  public func exercises() throws -> [AnimatedExercise] {
+    try JSONDecoder().decode([AnimatedExercise].self, from: Data(contentsOf: folder.appending(path: "catalog.json")))
   }
 
   func skin(_ sex: ExerciseSex) -> URL {

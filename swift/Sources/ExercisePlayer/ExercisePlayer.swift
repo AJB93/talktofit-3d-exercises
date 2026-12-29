@@ -4,18 +4,18 @@ import SwiftUI
 ///
 ///     ExercisePlayer(exercise, sex: .female, library: library)
 public struct ExercisePlayer: UIViewRepresentable {
-  private let exercise: Exercise
+  private let exercise: AnimatedExercise
   private let sex: ExerciseSex
   private let library: ExerciseLibrary
   private let playing: Bool
-  private let mistake: Exercise.Mistake?
+  private let mistake: AnimatedExercise.Mistake?
   private let wrong: Bool
   private let theme: ExerciseTheme
   private let accent: Color
 
   /// `mistake` moves the camera to that part of the body. With `wrong` false it stays there and shows the good form.
-  public init(_ exercise: Exercise, sex: ExerciseSex = .male, library: ExerciseLibrary, playing: Bool = true,
-              mistake: Exercise.Mistake? = nil, wrong: Bool = true, theme: ExerciseTheme = .softBlue, accent: Color = .red) {
+  public init(_ exercise: AnimatedExercise, sex: ExerciseSex = .male, library: ExerciseLibrary, playing: Bool = true,
+              mistake: AnimatedExercise.Mistake? = nil, wrong: Bool = true, theme: ExerciseTheme = .softBlue, accent: Color = .red) {
     self.exercise = exercise
     self.sex = sex
     self.library = library

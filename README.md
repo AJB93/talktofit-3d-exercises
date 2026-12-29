@@ -147,3 +147,11 @@ The gym machines and benches (`data/equipment/gym-*`) come from [gym3d](https://
 The TalktoFit name and logo are not part of the license.
 
 Made by Cihat, [@cihataykas on X](https://x.com/cihataykas).
+
+## This fork
+
+`heavy-circles` is the branch the Heavy Circles app builds from. It differs from upstream in the Swift package only:
+
+- the library product and module are `ExerciseAnimationKit`, and the catalogue type is `AnimatedExercise`, so they can be imported next to an app's own `Exercise` type;
+- `ExercisePlayerView.onLoop` is called when a repetition ends;
+- `ExercisePlayerView.turnsOnSidewaysDragOnly` lets an up or down drag scroll the page around the player.

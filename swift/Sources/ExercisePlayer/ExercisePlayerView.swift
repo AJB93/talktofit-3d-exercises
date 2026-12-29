@@ -68,9 +68,13 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
   public var onError: ((any Error) -> Void)?
   /// 1 is the first muscle of the exercise, 0 is none.
   public var onMuscle: ((Int) -> Void)?
+  /// A repetition ended and the next one starts.
+  public var onLoop: (() -> Void)?
+  /// True lets a drag that starts mostly up or down scroll the page around the player; only a sideways drag turns the body.
+  public var turnsOnSidewaysDragOnly = false
   public var playing = true { didSet { updateClock() } }
   /// The mistake to look at. The camera goes to its place, or back to the whole body with nil.
-  public var mistake: Exercise.Mistake? { didSet { if oldValue != mistake { selectGuide(previous: oldValue); showForm() } } }
+  public var mistake: AnimatedExercise.Mistake? { didSet { if oldValue != mistake { selectGuide(previous: oldValue); showForm() } } }
   /// False shows the good form at the place of the `mistake`.
   public var wrong = true { didSet { showForm() } }
   private func showForm() { mode = wrong ? mistake?.id ?? "good" : "good" }
@@ -193,6 +197,12 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
     return true
   }
 
+  public override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+    guard turnsOnSidewaysDragOnly, let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
+    let v = pan.velocity(in: self)
+    return abs(v.x) > abs(v.y)
+  }
+
   // A drag beginning on the model belongs to the orbit gesture. Drags
   // outside the scene still scroll the exercise detail normally.
   public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
@@ -254,7 +264,7 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
   }
 
   /// Loads an exercise and starts it. A second call replaces the first.
-  public func load(_ exercise: Exercise, _ sex: ExerciseSex, from library: ExerciseLibrary, accent: UIColor = .systemRed) {
+  public func load(_ exercise: AnimatedExercise, _ sex: ExerciseSex, from library: ExerciseLibrary, accent: UIColor = .systemRed) {
     loadID += 1
     autoOrbit = ExerciseAutoOrbit()
     let id = loadID
@@ -377,8 +387,10 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
       let advance = max(0, Int(((link.timestamp - start) * rate).rounded()))
       lastTime = start + Double(advance) / rate
       if advance > 0 {
+        let looped = frameIndex + advance >= clip.depth.count
         frameIndex = (frameIndex + advance) % clip.depth.count
         needsPose = true
+        if looped { onLoop?() }
       }
     }
     if needsPose { renderPose() }
@@ -413,7 +425,7 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
   }
 
   // Frame once on selection. Changing form keeps the same comparison angle.
-  private func selectGuide(previous: Exercise.Mistake?) {
+  private func selectGuide(previous: AnimatedExercise.Mistake?) {
     guard let clip, let start = angle else { return }
     if previous == nil { overview = start }
     let guide = mistake.flatMap { guides[$0.id] }
