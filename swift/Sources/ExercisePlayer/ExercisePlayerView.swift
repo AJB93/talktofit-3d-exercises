@@ -72,6 +72,14 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
   public var onLoop: (() -> Void)?
   /// True lets a drag that starts mostly up or down scroll the page around the player; only a sideways drag turns the body.
   public var turnsOnSidewaysDragOnly = false
+  /// True turns the body with two fingers only, so a one-finger drag always scrolls the page around the player.
+  public var turnsWithTwoFingers = false {
+    didSet {
+      orbitPan?.minimumNumberOfTouches = turnsWithTwoFingers ? 2 : 1
+      orbitPan?.maximumNumberOfTouches = turnsWithTwoFingers ? 2 : 1
+    }
+  }
+  private var orbitPan: UIPanGestureRecognizer?
   public var playing = true { didSet { updateClock() } }
   /// The mistake to look at. The camera goes to its place, or back to the whole body with nil.
   public var mistake: AnimatedExercise.Mistake? { didSet { if oldValue != mistake { selectGuide(previous: oldValue); showForm() } } }
@@ -185,7 +193,10 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
     pan.delegate = self
     pan.maximumNumberOfTouches = 1
     addGestureRecognizer(pan)
-    addGestureRecognizer(UIPinchGestureRecognizer(target: self, action: #selector(pinch)))
+    orbitPan = pan
+    let pinch = UIPinchGestureRecognizer(target: self, action: #selector(pinch))
+    pinch.delegate = self
+    addGestureRecognizer(pinch)
     addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(tap)))
   }
   public required init?(coder: NSCoder) { nil }
@@ -193,13 +204,20 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
   // Stop on finger down, before the pan threshold, tap hit test or pinch.
   // Keep the chosen angle for this exercise even after a pause/resume.
   public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-    autoOrbit.takeControl()
+    // With two-finger turning a single finger is the page's scroll, not a hand on the body.
+    if !turnsWithTwoFingers { autoOrbit.takeControl() }
     return true
   }
 
   public override func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
     // UIKit also asks this view about the recognizers of the views around it, such as the pan of a
     // scroll view: only our own drag is judged here.
+    if turnsWithTwoFingers {
+      // Two fingers on the body turn it: the scroll view around the player sits that drag out.
+      if gestureRecognizer.view !== self, gestureRecognizer.view is UIScrollView,
+         gestureRecognizer is UIPanGestureRecognizer, gestureRecognizer.numberOfTouches >= 2 { return false }
+      return true
+    }
     guard turnsOnSidewaysDragOnly, gestureRecognizer.view === self,
           let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
     let v = pan.velocity(in: self)
@@ -210,7 +228,26 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
   // outside the scene still scroll the exercise detail normally.
   public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
                          shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
-    other.view is UIScrollView
+    // A two-finger drag never fails on one finger, so the scroll view must not wait for it.
+    !turnsWithTwoFingers && other.view is UIScrollView
+  }
+
+  // Turning and zooming are both two-finger gestures: let them run together.
+  public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer,
+                         shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
+    turnsWithTwoFingers && gestureRecognizer.view === self && other.view === self
+  }
+
+  /// Ends a scroll that one finger started before the second came down.
+  private func stopScrollAround() {
+    var parent = superview
+    while let view = parent {
+      if let scroll = view as? UIScrollView, scroll.panGestureRecognizer.isEnabled {
+        scroll.panGestureRecognizer.isEnabled = false
+        scroll.panGestureRecognizer.isEnabled = true
+      }
+      parent = view.superview
+    }
   }
 
   // A single transparent plane gives the equipment and feet contact shadows
@@ -476,6 +513,7 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
 
   @objc private func orbit(_ pan: UIPanGestureRecognizer) {
     guard var angle else { return }
+    if turnsWithTwoFingers, pan.state == .began { autoOrbit.takeControl(); stopScrollAround() }
     let d = pan.translation(in: self)
     pan.setTranslation(.zero, in: self)
     transition = nil
@@ -488,6 +526,7 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
 
   @objc private func pinch(_ pinch: UIPinchGestureRecognizer) {
     guard var angle else { return }
+    if turnsWithTwoFingers, pinch.state == .began { autoOrbit.takeControl(); stopScrollAround() }
     transition = nil
     angle.zoom = min(4, max(0.40, angle.zoom * Float(pinch.scale)))
     pinch.scale = 1
