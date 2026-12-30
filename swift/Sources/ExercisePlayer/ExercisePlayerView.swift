@@ -518,7 +518,8 @@ public final class ExercisePlayerView: UIView, UIGestureRecognizerDelegate {
     pan.setTranslation(.zero, in: self)
     transition = nil
     angle.yaw -= Float(d.x) * 0.013
-    angle.pitch = min(1.56, max(-1.56, angle.pitch + Float(d.y) * 0.013))
+    // With two fingers a tilt is as easy as a turn: stop at the floor instead of looking up through it.
+    angle.pitch = min(1.56, max(turnsWithTwoFingers ? 0 : -1.56, angle.pitch + Float(d.y) * 0.013))
     self.angle = angle
     updateClock()
     placeCamera()
